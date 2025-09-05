@@ -1,55 +1,88 @@
-const modelo = require('../modelo/MedicoModelo');
+// controllers/MedicoControlador.js
+const Medico = require('../modelo/MedicoModelo');
 
-const obtenerMedicos = (req, res) => {
-  const medicos = modelo.getAllMedicos();
-  res.json(medicos);
+const MedicoControlador = {
+    // GET /medicos
+    async listar(req, res) {
+        try {
+            const medicos = await Medico.getAll();
+            res.status(200).json(medicos);
+        } catch (error) {
+            console.error('Error al listar médicos:', error);
+            res.status(500).json({ mensaje: 'Error al obtener los médicos' });
+        }
+    },
+
+    // GET /medicos/:id
+    async obtenerPorId(req, res) {
+        const { id } = req.params;
+        try {
+            const medico = await Medico.getById(id);
+            if (!medico) {
+                return res.status(404).json({ mensaje: 'Médico no encontrado' });
+            }
+            res.status(200).json(medico);
+        } catch (error) {
+            console.error('Error al obtener médico por ID:', error);
+            res.status(500).json({ mensaje: 'Error al obtener el médico' });
+        }
+    },
+
+    // POST /medicos
+    async crear(req, res) {
+        const { t1: nombre, t2: especialidad, t3: telefono, t4: correo, t5: direccion } = req.body;
+        if (!nombre || !especialidad || !telefono || !correo || !direccion) {
+            return res.status(400).json({ mensaje: 'Todos los campos son obligatorios' });
+        }
+
+        try {
+            const nuevoMedico = new Medico(nombre, especialidad, telefono, correo, direccion);
+            const medicoGuardado = await nuevoMedico.save();
+            res.status(201).json(medicoGuardado);
+        } catch (error) {
+            console.error('Error al crear médico:', error);
+            res.status(500).json({ mensaje: 'Error al crear el médico' });
+        }
+    },
+
+    // PUT /medicos/:id
+    async actualizar(req, res) {
+        const { id } = req.params;
+        const { t1: nombre, t2: especialidad, t3: telefono, t4: correo, t5: direccion } = req.body;
+        const datos = new Medico(nombre, especialidad, telefono, correo, direccion);
+
+        if (Object.keys(datos).length === 0) {
+            return res.status(400).json({ mensaje: 'No hay datos para actualizar' });
+        }
+
+        try {
+            const medicoExistente = await Medico.getById(id);
+            if (!medicoExistente) {
+                return res.status(404).json({ mensaje: 'Médico no encontrado' });
+            }
+
+            const medicoActualizado = await Medico.update(id, datos);
+            res.status(200).json(medicoActualizado);
+        } catch (error) {
+            console.error('Error al actualizar médico:', error);
+            res.status(500).json({ mensaje: 'Error al actualizar el médico' });
+        }
+    },
+
+    // DELETE /medicos/:id
+    async eliminar(req, res) {
+        const { id } = req.params;
+        try {
+            const eliminado = await Medico.delete(id);
+            if (!eliminado) {
+                return res.status(404).json({ mensaje: 'Médico no encontrado' });
+            }
+            res.status(200).json({ mensaje: 'Médico eliminado correctamente' });
+        } catch (error) {
+            console.error('Error al eliminar médico:', error);
+            res.status(500).json({ mensaje: 'Error al eliminar el médico' });
+        }
+    }
 };
 
-const crearMedico = (req, res) => {
-  const { t1 :idMedico, t2 :identificacion, t3 :nombres,t4 :telefono,t5 : correo } = req.body;
-
-  if (modelo.getMedicoById(idMedico)) {
-    return res.status(400).json({ error: 'El médico ya existe' });
-  }
-
-  const nuevo = {
-    idMedico,
-    identificacion,
-    nombres,
-    telefono,
-    correo
-  };
-
-  const medicoCreado = modelo.addMedico(nuevo);
-  res.status(201).json(medicoCreado);
-};
-
-const actualizarMedico = (req, res) => {
-  const id = req.params.id;
-  const data = req.body;
-
-  const actualizado = modelo.updateMedico(id, data);
-  if (!actualizado) {
-    return res.status(404).json({ error: 'Médico no encontrado' });
-  }
-
-  res.json(actualizado);
-};
-
-const eliminarMedico = (req, res) => {
-  const id = req.params.idMedico;
-
-  const eliminado = modelo.deleteMedico(id);
-  if (!eliminado) {
-    return res.status(404).json({ error: 'Médico no encontrado' });
-  }
-
-  res.json({ mensaje: 'Médico eliminado', medico: eliminado });
-};
-
-module.exports = {
-  obtenerMedicos,
-  crearMedico,
-  actualizarMedico,
-  eliminarMedico
-};
+module.exports = MedicoControlador;

@@ -1,25 +1,11 @@
 // config/Config.js
+// bd/Config.js
 require('dotenv').config();
 
-class Config {
-    static get DB_HOST() {
-        return process.env.DB_HOST;
-    }
-    static get DB_USER() {
-        return process.env.DB_USER;
-    }
-    static get DB_PASSWORD() {
-        return process.env.DB_PASSWORD;
-    }
-    static get DB_NAME() {
-        return process.env.DB_NAME;
-    }
-    static get DB_PORT() {
-        return process.env.DB_PORT;
-    }
-    static get PORT() {
-        return process.env.PORT || 3000;
-    }
-}
-
-module.exports = Config;
+module.exports = {
+    DB_HOST: process.env.DB_HOST || 'localhost',
+    DB_USER: process.env.DB_USER || 'postgres',
+    DB_PASSWORD: process.env.DB_PASSWORD || '',
+    DB_NAME: process.env.DB_NAME || 'tu_base_de_datos',
+    DB_PORT: process.env.DB_PORT ? parseInt(process.env.DB_PORT) : 5432,
+};
